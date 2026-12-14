@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Other5 Gideon",
+	"Description": "The Paragon Gideon as an Other5 character: mesh, materials, IK Rig and retargeter, and its character data. Needs Other5Characters. In git the Paragon art is stand-ins; Tools > Other5 Setup brings in the real art from your own Fab library.",
+	"Category": "Other5",
+	"CreatedBy": "Other5 Games",
+	"CreatedByURL": "https://other5.xyz",
+	"DocsURL": "https://other5.xyz/Creators/AddingACharacter",
+	"MarketplaceURL": "",
+	"SupportURL": "",
+	"CanContainContent": true,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Plugins": [
+		{
+			"Name": "Other5Characters",
+			"Enabled": true
+		}
+	]
+}
