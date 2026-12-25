@@ -77,6 +77,9 @@ if label is None:
 rules = label.get_editor_property("rules")
 rules.set_editor_property("chunk_id", CHUNKS.get(SKIN, 1199))
 rules.set_editor_property("priority", 10)
+# Only what's in the skin's folder: recursively the label would also claim what the skin points at in the base character
+# (its skeleton's preview mesh, the eye materials...), and the whole base character would be copied into the skin's pak.
+rules.set_editor_property("apply_recursively", False)
 label.set_editor_property("rules", rules)
 label.set_editor_property("label_assets_in_my_directory", True)
 label.set_editor_property("explicit_assets", [])
@@ -88,6 +91,22 @@ unreal.log_warning("ImportGideonSkin: PAL_Gideon chunk %d priority %d in-my-dire
                    % (brules.get_editor_property("chunk_id"), brules.get_editor_property("priority"),
                       base.get_editor_property("label_assets_in_my_directory"), SKIN,
                       rules.get_editor_property("chunk_id"), rules.get_editor_property("priority")))
+
+# 4. Matt's rule: a skin over 100 MB gets smaller textures. -Other5SkinMaxTexture=2048 caps every texture in the skin's
+#    folder at that size (Maximum Texture Size; the source stays as it is). Check the cooked pak's size afterwards.
+cap = int(arg("Other5SkinMaxTexture", "0"))
+if cap:
+    capped = 0
+    for pkg in packages_under(SKIN_DIR):
+        tex = unreal.EditorAssetLibrary.load_asset(pkg)
+        if isinstance(tex, unreal.Texture2D):
+            w, h = tex.blueprint_get_size_x(), tex.blueprint_get_size_y()
+            if max(w, h) > cap:
+                tex.set_editor_property("max_texture_size", cap)
+                unreal.EditorAssetLibrary.save_loaded_asset(tex, only_if_is_dirty=False)
+                capped += 1
+                unreal.log_warning("ImportGideonSkin: %s %dx%d capped at %d" % (tex.get_name(), w, h, cap))
+    unreal.log_warning("ImportGideonSkin: capped %d textures at %d" % (capped, cap))
 
 mesh = unreal.load_asset("%s/Meshes/Gideon_%s" % (SKIN_DIR, SKIN))
 if mesh:
